@@ -1,0 +1,126 @@
+== Addressing, VLANs and trunks ==
+[PASS] R1 networks do not overlap
+[PASS] GigabitEthernet0/0.10: tag and subnet match VLAN 10
+[PASS] GigabitEthernet0/0.20: tag and subnet match VLAN 20
+[PASS] GigabitEthernet0/0.30: tag and subnet match VLAN 30
+[PASS] GigabitEthernet0/0.40: tag and subnet match VLAN 40
+[PASS] GigabitEthernet0/0.50: tag and subnet match VLAN 50
+[PASS] GigabitEthernet0/0.99: tag and subnet match VLAN 99
+[PASS] MGMT-PC1: SW1 FastEthernet0/1 is an active access port in VLAN 10
+[PASS] MGMT-PC2: SW1 FastEthernet0/2 is an active access port in VLAN 10
+[PASS] MGMT-PC3: SW1 FastEthernet0/3 is an active access port in VLAN 10
+[PASS] HR-PC1: SW1 FastEthernet0/4 is an active access port in VLAN 20
+[PASS] HR-PC2: SW1 FastEthernet0/5 is an active access port in VLAN 20
+[PASS] HR-PC3: SW1 FastEthernet0/6 is an active access port in VLAN 20
+[PASS] HR-PC4: SW1 FastEthernet0/7 is an active access port in VLAN 20
+[PASS] FIN-PC1: SW2 FastEthernet0/1 is an active access port in VLAN 30
+[PASS] FIN-PC2: SW2 FastEthernet0/2 is an active access port in VLAN 30
+[PASS] FIN-PC3: SW2 FastEthernet0/3 is an active access port in VLAN 30
+[PASS] FIN-PC4: SW2 FastEthernet0/4 is an active access port in VLAN 30
+[PASS] FIN-PC5: SW2 FastEthernet0/5 is an active access port in VLAN 30
+[PASS] IT-PC1: SW2 FastEthernet0/6 is an active access port in VLAN 40
+[PASS] IT-PC2: SW2 FastEthernet0/7 is an active access port in VLAN 40
+[PASS] IT-PC3: SW2 FastEthernet0/8 is an active access port in VLAN 40
+[PASS] IT-PC4: SW2 FastEthernet0/9 is an active access port in VLAN 40
+[PASS] IT-PC5: SW2 FastEthernet0/10 is an active access port in VLAN 40
+[PASS] IT-PC6: SW2 FastEthernet0/11 is an active access port in VLAN 40
+[PASS] IT-PC7: SW2 FastEthernet0/12 is an active access port in VLAN 40
+[PASS] IT-PC8: SW2 FastEthernet0/13 is an active access port in VLAN 40
+[PASS] SRV-DNS: SW1 FastEthernet0/21 is an active access port in VLAN 50
+[PASS] SRV-WEB: SW1 FastEthernet0/22 is an active access port in VLAN 50
+[PASS] SW1-SW2 trunk: same allowed and native VLAN on both ends
+[PASS] SW1-R1 trunk carries exactly the VLANs that R1 routes
+[PASS] SW1: every VLAN allowed on a trunk exists
+[PASS] SW1: all 15 unused FastEthernet ports are shut down
+[PASS] SW2: every VLAN allowed on a trunk exists
+[PASS] SW2: all 11 unused FastEthernet ports are shut down
+
+== DHCP, NAT and references ==
+[PASS] There are four DHCP pools
+[PASS] Pool MANAGEMENT: gateway is R1, DNS is SRV-DNS, gateway not leased
+[PASS] Pool HR: gateway is R1, DNS is SRV-DNS, gateway not leased
+[PASS] Pool FINANCE: gateway is R1, DNS is SRV-DNS, gateway not leased
+[PASS] Pool IT: gateway is R1, DNS is SRV-DNS, gateway not leased
+[PASS] Fixed IT administrator addresses are outside the DHCP range
+[PASS] Every access list exists and is applied
+[PASS] Every routed interface filters incoming traffic
+[PASS] PAT uses the WAN interface
+[PASS] topology/1-build-network.js matches the configurations
+[PASS] topology/2-start-clients.js matches the configurations
+
+== Security policy (request and reply) ==
+[PASS] DHCP request from Management: allowed
+[PASS] DHCP request from HR: allowed
+[PASS] DHCP request from Finance: allowed
+[PASS] DHCP request from IT: allowed
+[PASS] Management -> own gateway ping: allowed
+[PASS] Management -> DNS query: allowed
+[PASS] Management -> intranet HTTP: allowed
+[PASS] Management -> intranet HTTPS: allowed
+[PASS] Management -> web server file sharing: blocked
+[PASS] Management -> web server SSH: blocked
+[PASS] Management -> internet web: allowed
+[PASS] Management -> internet ping: allowed
+[PASS] HR -> own gateway ping: allowed
+[PASS] HR -> DNS query: allowed
+[PASS] HR -> intranet HTTP: allowed
+[PASS] HR -> intranet HTTPS: allowed
+[PASS] HR -> web server file sharing: blocked
+[PASS] HR -> web server SSH: blocked
+[PASS] HR -> internet web: allowed
+[PASS] HR -> internet ping: allowed
+[PASS] Finance -> own gateway ping: allowed
+[PASS] Finance -> DNS query: allowed
+[PASS] Finance -> intranet HTTP: allowed
+[PASS] Finance -> intranet HTTPS: allowed
+[PASS] Finance -> web server file sharing: blocked
+[PASS] Finance -> web server SSH: blocked
+[PASS] Finance -> internet web: allowed
+[PASS] Finance -> internet ping: allowed
+[PASS] IT -> own gateway ping: allowed
+[PASS] IT -> DNS query: allowed
+[PASS] IT -> intranet HTTP: allowed
+[PASS] IT -> intranet HTTPS: allowed
+[PASS] IT -> web server file sharing: blocked
+[PASS] IT -> web server SSH: blocked
+[PASS] IT -> internet web: allowed
+[PASS] IT -> internet ping: allowed
+[PASS] Management -> IT ping: blocked
+[PASS] Management -> switch SSH: blocked
+[PASS] Management -> R1 SSH on the WAN address: blocked
+[PASS] HR -> IT ping: blocked
+[PASS] HR -> switch SSH: blocked
+[PASS] HR -> R1 SSH on the WAN address: blocked
+[PASS] Finance -> IT ping: blocked
+[PASS] Finance -> switch SSH: blocked
+[PASS] Finance -> R1 SSH on the WAN address: blocked
+[PASS] HR -> Finance ping: blocked
+[PASS] HR -> Finance file sharing: blocked
+[PASS] Finance -> HR ping: blocked
+[PASS] Management -> HR ping: blocked
+[PASS] Management -> Finance ping: blocked
+[PASS] IT admin 1 -> Finance ping: allowed
+[PASS] IT admin 2 -> Finance remote desktop: allowed
+[PASS] IT admin 1 -> web server SSH: allowed
+[PASS] Other IT PC -> Finance ping: blocked
+[PASS] Other IT PC -> Finance remote desktop: blocked
+[PASS] IT -> HR ping: allowed
+[PASS] IT -> HR remote desktop: allowed
+[PASS] IT -> Management remote desktop: allowed
+[PASS] IT -> HR file sharing: blocked
+[PASS] IT -> switch SSH: allowed
+[PASS] IT -> switch ping: allowed
+[PASS] IT -> R1 SSH: allowed
+[PASS] Web server -> HR ping: blocked
+[PASS] Web server -> Finance file sharing: blocked
+[PASS] Web server -> internet web: blocked
+[PASS] Switch -> HR ping: blocked
+[PASS] Internet -> R1 ping: blocked
+[PASS] Internet -> R1 SSH: blocked
+[PASS] Internet -> intranet web: blocked
+[PASS] Finance -> other IT PC: forged replies are blocked
+[PASS] HR -> Finance: forged replies are blocked
+[PASS] Management -> HR: forged replies are blocked
+[PASS] Switch -> HR: forged replies are blocked
+
+119 of 119 passed

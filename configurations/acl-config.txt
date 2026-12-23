@@ -1,0 +1,135 @@
+! Stage 5 - Access control on R1
+! Each list filters traffic entering R1 from one network (inbound).
+! 192.168.40.5 and 192.168.40.6 are the two authorized IT administrator PCs.
+
+! ===== DEVICE: R1 =====
+enable
+configure terminal
+ip access-list extended MANAGEMENT_IN
+ remark DHCP and gateway ping
+ permit udp any eq 68 any eq 67
+ permit icmp 192.168.10.0 0.0.0.255 host 192.168.10.1 echo
+ remark Company services: DNS and web
+ permit udp 192.168.10.0 0.0.0.255 host 192.168.50.10 eq 53
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.50.10 eq 53
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.50.20 eq 80
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.50.20 eq 443
+ permit icmp 192.168.10.0 0.0.0.255 192.168.50.0 0.0.0.255 echo
+ remark Replies to IT support
+ permit tcp 192.168.10.0 0.0.0.255 192.168.40.0 0.0.0.255 established
+ permit icmp 192.168.10.0 0.0.0.255 192.168.40.0 0.0.0.255 echo-reply
+ remark No other internal network, then internet
+ deny ip any 192.168.0.0 0.0.255.255
+ permit ip 192.168.10.0 0.0.0.255 any
+ exit
+ip access-list extended HR_IN
+ remark DHCP and gateway ping
+ permit udp any eq 68 any eq 67
+ permit icmp 192.168.20.0 0.0.0.255 host 192.168.20.1 echo
+ remark Company services: DNS and web
+ permit udp 192.168.20.0 0.0.0.255 host 192.168.50.10 eq 53
+ permit tcp 192.168.20.0 0.0.0.255 host 192.168.50.10 eq 53
+ permit tcp 192.168.20.0 0.0.0.255 host 192.168.50.20 eq 80
+ permit tcp 192.168.20.0 0.0.0.255 host 192.168.50.20 eq 443
+ permit icmp 192.168.20.0 0.0.0.255 192.168.50.0 0.0.0.255 echo
+ remark Replies to IT support
+ permit tcp 192.168.20.0 0.0.0.255 192.168.40.0 0.0.0.255 established
+ permit icmp 192.168.20.0 0.0.0.255 192.168.40.0 0.0.0.255 echo-reply
+ remark Policy: HR must not reach Finance
+ deny ip any 192.168.30.0 0.0.0.255
+ remark No other internal network, then internet
+ deny ip any 192.168.0.0 0.0.255.255
+ permit ip 192.168.20.0 0.0.0.255 any
+ exit
+ip access-list extended FINANCE_IN
+ remark DHCP and gateway ping
+ permit udp any eq 68 any eq 67
+ permit icmp 192.168.30.0 0.0.0.255 host 192.168.30.1 echo
+ remark Company services: DNS and web
+ permit udp 192.168.30.0 0.0.0.255 host 192.168.50.10 eq 53
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.50.10 eq 53
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.50.20 eq 80
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.50.20 eq 443
+ permit icmp 192.168.30.0 0.0.0.255 192.168.50.0 0.0.0.255 echo
+ remark Replies to authorized IT administrators only
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.40.5 established
+ permit icmp 192.168.30.0 0.0.0.255 host 192.168.40.5 echo-reply
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.40.6 established
+ permit icmp 192.168.30.0 0.0.0.255 host 192.168.40.6 echo-reply
+ remark No other internal network, then internet
+ deny ip any 192.168.0.0 0.0.255.255
+ permit ip 192.168.30.0 0.0.0.255 any
+ exit
+ip access-list extended IT_IN
+ remark DHCP and gateway ping
+ permit udp any eq 68 any eq 67
+ permit icmp 192.168.40.0 0.0.0.255 host 192.168.40.1 echo
+ remark Authorized administrators: full access
+ permit ip host 192.168.40.5 any
+ permit ip host 192.168.40.6 any
+ remark Company services: DNS and web
+ permit udp 192.168.40.0 0.0.0.255 host 192.168.50.10 eq 53
+ permit tcp 192.168.40.0 0.0.0.255 host 192.168.50.10 eq 53
+ permit tcp 192.168.40.0 0.0.0.255 host 192.168.50.20 eq 80
+ permit tcp 192.168.40.0 0.0.0.255 host 192.168.50.20 eq 443
+ permit icmp 192.168.40.0 0.0.0.255 192.168.50.0 0.0.0.255 echo
+ remark Manage routers and switches
+ permit tcp 192.168.40.0 0.0.0.255 192.168.99.0 0.0.0.255 eq 22
+ permit icmp 192.168.40.0 0.0.0.255 192.168.99.0 0.0.0.255 echo
+ remark Policy: other IT PCs must not reach Finance
+ deny ip any 192.168.30.0 0.0.0.255
+ remark User support: remote desktop and ping
+ permit tcp 192.168.40.0 0.0.0.255 192.168.10.0 0.0.0.255 eq 3389
+ permit tcp 192.168.40.0 0.0.0.255 192.168.20.0 0.0.0.255 eq 3389
+ permit icmp 192.168.40.0 0.0.0.255 192.168.10.0 0.0.0.255 echo
+ permit icmp 192.168.40.0 0.0.0.255 192.168.20.0 0.0.0.255 echo
+ remark No other internal network, then internet
+ deny ip any 192.168.0.0 0.0.255.255
+ permit ip 192.168.40.0 0.0.0.255 any
+ exit
+ip access-list extended SERVERS_IN
+ remark Servers answer clients but never open connections
+ permit icmp 192.168.50.0 0.0.0.255 host 192.168.50.1 echo
+ permit udp host 192.168.50.10 eq 53 192.168.0.0 0.0.255.255
+ permit tcp 192.168.50.0 0.0.0.255 192.168.0.0 0.0.255.255 established
+ permit icmp 192.168.50.0 0.0.0.255 192.168.0.0 0.0.255.255 echo-reply
+ deny ip any any
+ exit
+ip access-list extended NETMGMT_IN
+ remark Switches answer the IT department only
+ permit icmp 192.168.99.0 0.0.0.255 host 192.168.99.1 echo
+ permit tcp 192.168.99.0 0.0.0.255 eq 22 192.168.40.0 0.0.0.255 established
+ permit icmp 192.168.99.0 0.0.0.255 192.168.40.0 0.0.0.255 echo-reply
+ deny ip any any
+ exit
+ip access-list extended OUTSIDE_IN
+ remark Only answers to connections opened from inside
+ permit tcp any host 203.0.113.2 established
+ permit icmp any host 203.0.113.2 echo-reply
+ permit icmp any host 203.0.113.2 unreachable
+ permit icmp any host 203.0.113.2 ttl-exceeded
+ deny ip any any
+ exit
+interface GigabitEthernet0/0.10
+ ip access-group MANAGEMENT_IN in
+ exit
+interface GigabitEthernet0/0.20
+ ip access-group HR_IN in
+ exit
+interface GigabitEthernet0/0.30
+ ip access-group FINANCE_IN in
+ exit
+interface GigabitEthernet0/0.40
+ ip access-group IT_IN in
+ exit
+interface GigabitEthernet0/0.50
+ ip access-group SERVERS_IN in
+ exit
+interface GigabitEthernet0/0.99
+ ip access-group NETMGMT_IN in
+ exit
+interface GigabitEthernet0/1
+ ip access-group OUTSIDE_IN in
+ exit
+end
+write memory

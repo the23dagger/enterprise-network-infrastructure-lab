@@ -1,0 +1,32 @@
+! Stage 4 - DHCP service on R1 for the four departments
+! .1 to .20 stay free for the gateway and fixed addresses.
+
+! ===== DEVICE: R1 =====
+enable
+configure terminal
+ip dhcp excluded-address 192.168.10.1 192.168.10.20
+ip dhcp excluded-address 192.168.20.1 192.168.20.20
+ip dhcp excluded-address 192.168.30.1 192.168.30.20
+ip dhcp excluded-address 192.168.40.1 192.168.40.20
+ip dhcp pool MANAGEMENT
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.50.10
+ exit
+ip dhcp pool HR
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.50.10
+ exit
+ip dhcp pool FINANCE
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 192.168.50.10
+ exit
+ip dhcp pool IT
+ network 192.168.40.0 255.255.255.0
+ default-router 192.168.40.1
+ dns-server 192.168.50.10
+ exit
+end
+write memory

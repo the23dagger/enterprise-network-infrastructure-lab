@@ -1,0 +1,154 @@
+! Stage 2 - VLANs, access ports and trunks
+
+! ===== DEVICE: SW1 =====
+enable
+configure terminal
+vlan 10
+ name MANAGEMENT
+ exit
+vlan 20
+ name HR
+ exit
+vlan 30
+ name FINANCE
+ exit
+vlan 40
+ name IT
+ exit
+vlan 50
+ name SERVERS
+ exit
+vlan 99
+ name NETMGMT
+ exit
+vlan 999
+ name UNUSED
+ exit
+interface range FastEthernet0/1 - 3
+ description Management PCs
+ switchport mode access
+ switchport access vlan 10
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/4 - 7
+ description HR PCs
+ switchport mode access
+ switchport access vlan 20
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/21 - 22
+ description Servers
+ switchport mode access
+ switchport access vlan 50
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/8 - 20
+ description Unused
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+interface range FastEthernet0/23 - 24
+ description Unused
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+interface GigabitEthernet0/1
+ description Trunk to R1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,99
+ switchport nonegotiate
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ description Trunk to SW2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 30,40,99
+ switchport nonegotiate
+ no shutdown
+ exit
+end
+write memory
+
+! ===== DEVICE: SW2 =====
+enable
+configure terminal
+vlan 30
+ name FINANCE
+ exit
+vlan 40
+ name IT
+ exit
+vlan 99
+ name NETMGMT
+ exit
+vlan 999
+ name UNUSED
+ exit
+interface range FastEthernet0/1 - 5
+ description Finance PCs
+ switchport mode access
+ switchport access vlan 30
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/6 - 13
+ description IT PCs
+ switchport mode access
+ switchport access vlan 40
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/14 - 24
+ description Unused
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+interface GigabitEthernet0/2
+ description Unused
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+interface GigabitEthernet0/1
+ description Trunk to SW1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 30,40,99
+ switchport nonegotiate
+ no shutdown
+ exit
+end
+write memory

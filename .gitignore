@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# Local copy of the build script with your real lab password
+*.local.js
+# Packet Tracer backups
+*.pkt~
